@@ -36,7 +36,11 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: gradle assembleRelease
 
+      - name: Show output files
+        run: find app/build/outputs -type f
+
       - uses: actions/upload-artifact@v4
         with:
           name: PingYab-apk
-          path: app/build/outputs/apk/release/app-release.apk
+          path: app/build/outputs/apk/**/*.apk
+          if-no-files-found: error
