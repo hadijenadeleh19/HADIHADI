@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1020"><title>پینگ‌یاب ۲ — ۱۰ کشور × ۳ کانفیگ</title>
+<style>
+:root{--bg:#0e1033;--c:#1a1d4d;--l:#30346e;--t:#f3f1ff;--m:#a4a7d6;--g:#4ff0b7;--y:#ffc857}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{font:14px/1.8 Vazirmatn,system-ui,Tahoma,sans-serif;background:radial-gradient(120% 60% at 50% 0,#2b2370,var(--bg) 70%) var(--bg) fixed;color:var(--t);padding:18px 14px 30px;max-width:900px;margin:auto;min-height:100vh}
+h1{font-size:28px;font-weight:900;text-align:center}h1 small{display:block;font-size:12px;color:var(--m);font-weight:400}
+.dial{--p:0%;width:220px;height:220px;margin:20px auto 12px;border-radius:50%;padding:8px;background:conic-gradient(var(--g) var(--p),var(--l) 0);position:relative;box-shadow:0 0 60px #6c5cff55}
+#go{width:100%;height:100%;border-radius:50%;border:0;font-size:22px;font-weight:900;background:repeating-radial-gradient(circle,#1a1d4d 0 24px,#252964 25px 26px);position:relative;z-index:1}
+.dial::after{content:"";position:absolute;inset:8px;border-radius:50%;background:conic-gradient(#4ff0b788,transparent 25%);z-index:2;pointer-events:none;opacity:0}
+.dial.on::after{opacity:1;animation:sw 1.8s linear infinite}@keyframes sw{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.dial.on::after{animation:none}}
+#bar{display:none}#st{color:var(--m);font-size:13px;text-align:center;min-height:24px}
+.top{display:flex;gap:10px;margin:12px 0}
+button{font:inherit;color:inherit;background:#282c68;border:1px solid var(--l);border-radius:12px;padding:8px 14px;cursor:pointer}
+button:active{transform:scale(.96)}button:disabled{opacity:.35}
+button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--y)}
+#all,#dl{flex:1;min-height:46px}#all{background:var(--y);color:#241a00;font-weight:800;border:0}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;margin:16px 0}
+.cd{background:var(--c);border-radius:22px;padding:14px;border:1px solid var(--l)}
+.hd{display:flex;align-items:center;gap:8px;margin-bottom:6px}.hd b{flex:1;font-size:17px}.hd span{color:var(--m);font-size:12px}
+.rw{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:10px;margin-top:8px;background:#12143c;border-radius:14px}
+.ms{order:-1;font-weight:900;font-size:17px;direction:ltr;min-width:76px}.t1{color:var(--g)}.t2{color:#b8f36b}.t3{color:var(--y)}
+.pb{font-style:normal;font-size:11px;direction:ltr;color:var(--m);flex:1}
+.rw code{order:2;width:100%;direction:ltr;text-align:left;font-size:11px;color:#8185bd;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.em{color:var(--m);text-align:center;padding:8px}
+details{background:var(--c);border:1px solid var(--l);border-radius:18px;padding:12px 14px;margin:10px 0}
+summary{font-weight:700;cursor:pointer}
+details label{display:flex;gap:8px;align-items:center;margin:12px 0}
+input{accent-color:var(--g)}input[type=range]{flex:1;min-width:100px}
+select{background:var(--bg);color:var(--t);border:1px solid var(--l);border-radius:8px;padding:6px;min-width:0}
+footer{color:var(--m);font-size:12px;margin-top:10px}
+</style></head><body>
+<header><h1>پینگ‌یاب ۲<small>۱۰ کشور × ۳ کانفیگ • تست زنده از شبکهٔ خودت</small></h1><div class="dial"><button id="go">شروع اسکن</button></div></header>
+<div id="bar"><i></i></div><div id="st">آماده</div>
+<div class="top"><button id="all" disabled>کپی همهٔ کانفیگ‌ها</button> <button id="dl" disabled>فایل TXT</button></div>
+<main id="grid"></main>
+<details><summary>⚙️ تنظیمات</summary>
+<label>آستانهٔ پینگ <input type="range" id="thr" min="200" max="800" step="50"><b id="tv"></b></label>
+<label>کلاینت <select id="cl"><option value="old">v2rayNG کلاسیک (سازگارتر)</option><option value="new">MahsaNG / نسخهٔ جدید</option></select></label>
+<label><input type="checkbox" id="sec"> فقط رمزنگاری‌شده (TLS / Reality / Trojan / SS)</label>
+<label><input type="checkbox" id="only"> فقط WebSocket تأییدشده (قابل‌اعتمادتر؛ ممکنه بعضی کشورها کمتر پر شن)</label>
+<label><input type="checkbox" id="pool"> حالت استخر: تا ۱۲ کانفیگ برای هر کشور (برای تست واقعی در v2rayNG)</label></details>
+<details><summary>💡 راهنما</summary><footer>علامت ✓ یعنی هندشیک WebSocket روی مسیر واقعی کانفیگ باز شد؛ این قوی‌ترین نشانهٔ سلامت توی مرورگره ولی هنوز «کارکردن UUID و عبور از فیلترینگ» رو ثابت نمی‌کنه. بقیه فقط ثابت می‌کنن سرور به اتصال جواب می‌ده. مرورگر نمی‌تونه پروکسی رو واقعاً تست کنه: بعد از ایمپورت، در v2rayNG حتماً ⋮ ← Test all configs رو بزن و فقط اونایی که عدد مثبت دارن رو نگه دار (با «حالت استخر» تعداد بیشتری برای این تست داری). ستاره (*) یعنی فقط پاسخ اتصال گرفتیم. کشور از روی برچسب کانفیگ حدس زده می‌شه، نه GeoIP. اگه گیت‌هاب بسته باشه، دریافت از آینهٔ allorigins انجام می‌شه. کانفیگ عمومی رو برای بانک و کارهای حساس استفاده نکن.</footer></details>
+<script>
+'use strict';
+(()=>{
+//#CORE
+const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const SS=new Set(['aes-128-gcm','aes-256-gcm','chacha20-ietf-poly1305','chacha20-poly1305']);
+const OLD=new Set(['tcp','ws','grpc','h2','http']),NEW=new Set([...OLD,'httpupgrade','xhttp','splithttp','kcp']);
+const CN={DE:'آلمان|germany|deutschland',NL:'هلند|netherlands|holland',US:'آمریکا|united states|america|usa',FI:'فنلاند|finland',FR:'فرانسه|france',GB:'انگلستان|united kingdom|britain|england|london',TR:'ترکیه|turkey|turkiye|istanbul',SE:'سوئد|sweden',CA:'کانادا|canada',SG:'سنگاپور|singapore',JP:'ژاپن|japan',PL:'لهستان|poland',AE:'امارات|emirates|uae|dubai',CH:'سوئیس|switzerland',AT:'اتریش|austria',ES:'اسپانیا|spain',IT:'ایتالیا|italy',NO:'نروژ|norway',DK:'دانمارک|denmark',AU:'استرالیا|australia'};
+const T10=['DE','NL','US','FI','FR','GB','TR','SE','CA','SG'],SPARE=['JP','PL','AE','CH','AT','ES','IT','NO','DK','AU'];
+const opt={thr:600,cl:'old',sec:true,only:false,pool:false};
+const b64d=s=>{s=s.replace(/\s/g,'').replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return new TextDecoder().decode(Uint8Array.from(atob(s),c=>c.charCodeAt(0)))};
+const b64e=s=>btoa(String.fromCharCode(...new TextEncoder().encode(s)));
+const dec=s=>{try{return decodeURIComponent(s)}catch{return s}};
+const priv=h=>h.includes(':')?/^(::1?$|f[cd]|fe[89ab])/i.test(h):/^(localhost$|0\.|10\.|127\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.|192\.168\.|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.)/i.test(h)||/\.(local|internal|lan)$/i.test(h);
+const okHP=(h,p)=>/^[\w.:-]{1,253}$/.test(h)&&p>0&&p<65536&&!priv(h);
+const esc=s=>String(s).replace(/[&<>"']/g,m=>'&#'+m.charCodeAt(0)+';');
+const flag=cc=>String.fromCodePoint(...[...cc].map(c=>127397+c.charCodeAt(0)));
+function parse(raw){
+ raw=raw.replace(/[\u200b-\u200f\u202a-\u202e\ufeff]/g,'').trim();
+ const m=/^(vmess|vless|trojan|ss):\/\//i.exec(raw);if(!m)return null;
+ const p=m[1].toLowerCase(),nets=opt.cl==='new'?NEW:OLD;
+ try{
+  let host,port,net='tcp',tls=false,rm='',id='',x={},pa='/',hh='',sn='';
+  if(p==='vmess'){
+   const j=JSON.parse(b64d(raw.slice(8).split('#')[0]));x=j;host=String(j.add||'').trim();port=+j.port;net=j.net||'tcp';id=String(j.id||'');tls=j.tls==='tls';rm=String(j.ps||'');pa=String(j.path||'/');hh=String(j.host||'');sn=String(j.sni||'');
+   if(!UUID.test(id))return null;
+  }else if(p==='ss'){
+   let b=raw.slice(5),i=b.indexOf('#');if(i>=0){rm=dec(b.slice(i+1));b=b.slice(0,i)}
+   if(b.includes('?'))return null;
+   let ui,hp;const at=b.lastIndexOf('@');
+   if(at>=0){ui=b.slice(0,at);hp=b.slice(at+1)}else{const d=b64d(b),a=d.lastIndexOf('@');if(a<0)return null;ui=d.slice(0,a);hp=d.slice(a+1)}
+   ui=dec(ui);if(!ui.includes(':'))ui=b64d(ui);
+   const me=ui.split(':')[0].toLowerCase();
+   if(!ui.includes(':')||!(SS.has(me)||(opt.cl==='new'&&me.startsWith('2022-'))))return null;
+   hp=hp.split('/')[0];const k=hp.lastIndexOf(':');host=hp.slice(0,k).replace(/^\[|\]$/g,'');port=+hp.slice(k+1);id=ui;
+  }else{
+   const u=new URL(raw),q=u.searchParams;host=u.hostname.replace(/^\[|\]$/g,'');port=+u.port||443;rm=dec(u.hash.slice(1));id=dec(u.username);net=q.get('type')||'tcp';
+   const sec=q.get('security')||(p==='trojan'?'tls':'none');tls=sec==='tls'||sec==='reality';x={sec};pa=dec(q.get('path')||'/');hh=q.get('host')||'';sn=q.get('sni')||'';
+   if(!['none','tls','reality'].includes(sec))return null;
+   if(p==='vless'&&!UUID.test(id))return null;
+   if(p==='trojan'&&(!id||sec!=='tls'))return null;
+   if(sec==='reality'&&!(/^[\w-]{43}$/.test(q.get('pbk')||'')&&q.get('sni')&&/^[0-9a-f]{0,16}$/i.test(q.get('sid')||'')))return null;
+  }
+  if(!nets.has(net)||!okHP(host,port)||(opt.sec&&!tls&&p!=='ss')||(opt.only&&!(net==='ws'&&tls)))return null;
+  return{p,host,port,net,tls,rm,id,x,pa,hh,sn,raw,key:p+'|'+host+'|'+port+'|'+id,n:1,pr:0,rnd:0};
+ }catch{return null}
+}
+const FLAG=/[\u{1F1E6}-\u{1F1FF}]{2}/u,CODE=/(?:^|[^A-Za-z])(DE|NL|US|FI|FR|GB|UK|TR|SE|CA|SG|JP|PL|AE|CH|AU)(?![A-Za-z])/;
+function detect(c){
+ const r=c.rm||'';let m=r.match(FLAG);
+ if(m){const cc=String.fromCharCode(...[...m[0]].map(x=>x.codePointAt(0)-127397));if(CN[cc])return cc}
+ const low=' '+r.toLowerCase().replace(/[^a-z\u0600-\u06ff]+/g,' ')+' ';
+ for(const cc in CN)for(const k of CN[cc].split('|'))if(low.includes(' '+k+' '))return cc;
+ m=r.match(CODE);if(m)return m[1]==='UK'?'GB':m[1];
+ const t=c.host.split('.').pop().toUpperCase();return CN[t]&&isNaN(+t)?t:null;
+}
+function out(c,name){
+ if(c.p==='vmess'){const j=c.x;return 'vmess://'+b64e(JSON.stringify({v:'2',ps:name,add:c.host,port:String(c.port),id:c.id,aid:String(j.aid||0),scy:j.scy||'auto',net:c.net,type:j.type||'none',host:j.host||'',path:j.path||'',tls:j.tls||'',sni:j.sni||'',alpn:j.alpn||'',fp:j.fp||''}))}
+ let b=c.raw.split('#')[0];
+ if(c.p==='vless'){const u=new URL(b),q=u.searchParams;if(!q.has('encryption'))q.set('encryption','none');const f=q.get('flow');if(f&&(f!=='xtls-rprx-vision'||c.x.sec==='none'))q.delete('flow');b=u.toString()}
+ return b+'#'+encodeURIComponent(name);
+}
+const ovh=c=>c.x.sec==='reality'?0:c.p==='ss'?12:c.net==='tcp'?8:c.net==='ws'?25:c.net==='grpc'?30:40;
+const sc=c=>c.r.ms+(c.r.k==='ws'?-80:c.r.k==='ok'?0:60)+c.r.j*1.5+Math.max(0,c.n-2)*25+ovh(c)+(c.port===443?0:20);
+//#END
+const $=s=>document.querySelector(s),fa=n=>(+n||0).toLocaleString('fa-IR'),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const GH='https://raw.githubusercontent.com/',TO=1800,LVL=[0,1000,1500];
+const SRC=['yebekhe/TVC/main/subscriptions/xray/normal/mix','barry-far/V2ray-Configs/main/All_Configs_Sub.txt','Epodonios/v2ray-configs/main/Splitted-By-Protocol/vless.txt','Epodonios/v2ray-configs/main/Splitted-By-Protocol/trojan.txt','Epodonios/v2ray-configs/main/Splitted-By-Protocol/ss.txt','iboxz/free-v2ray-collector/main/main/vless','iboxz/free-v2ray-collector/main/main/reality','iboxz/free-v2ray-collector/main/main/trojan','iboxz/free-v2ray-collector/main/main/shadowsocks','mahdibland/V2RayAggregator/master/Eternity.txt','peasoft/NoMoreWalls/master/list_raw.txt','Pawdroid/Free-servers/main/sub','ALIILAPRO/v2rayNG-Config/main/server.txt','MrMohebi/xray-proxy-grabber-telegram/master/collected-proxies/row-url/all.txt','Mohammadgb0078/IRV2ray/main/vless.txt','Mohammadgb0078/IRV2ray/main/vmess.txt','parsashonam/v2ray/main/all'].map(p=>GH+p);
+let run=false,loading=false,ctl,L=[],B={},seen=new Map(),HP=new Map(),DH=new Map(),dfail=0,rr=-1,spUsed=0,IX=0,ALL=[],t0=0,last='',nsrc=0;
+const bk=cc=>B[cc]||(B[cc]=[]);
+const mkLane=(cc,sp)=>({cc,q:bk(cc),thr:opt.thr,lv:0,att:0,busy:0,done:false,sp});
+function ing(line,pr){
+ const c=parse(line);if(!c)return;const o=seen.get(c.key);if(o){o.n++;return}
+ c.cc=detect(c);if(!c.cc)return;const b=bk(c.cc);if(b.length>=600)return;
+ c.rnd=Math.random()*30;c.pr=pr||0;c.ix=++IX;ALL[c.ix]=c;seen.set(c.key,c);b.push(c);
+}
+function best(l,n){
+ n=n||3;const a=l.q.filter(c=>c.r&&(c.r.k==='ok'||c.r.k==='err'||c.r.k==='ws')&&c.r.ms<=l.thr*(c.r.k==='ws'?3:1)).sort((a,b)=>sc(a)-sc(b));
+ const o=[],u=new Set();for(const c of a){const k=c.host+c.port;if(!u.has(k)){u.add(k);o.push(c)}}
+ for(const c of a)if(o.length<n&&!o.includes(c))o.push(c);
+ return o.slice(0,n);
+}
+const W=()=>opt.pool?12:3,cap=()=>opt.pool?90:60;
+const full=l=>{const w=W(),t=best(l,w);return t.length>=w&&(t.filter(c=>c.r.k!=='err').length>=2||l.att>=14)};
+function pick(l){let b=null,bs=1e9;for(const c of l.q){if(c.t)continue;const s=c.pr+c.rnd+c.n*20+ovh(c)+(c.port===443?0:20)+(c.net==='ws'&&c.tls?-40:0);if(s<bs){bs=s;b=c}}return b}
+function fin(l){
+ l.done=true;
+ if(!best(l).length&&spUsed<3){const cc=SPARE.find(x=>!L.some(m=>m.cc===x)&&bk(x).length);if(cc){spUsed++;L.push(mkLane(cc,1))}}
+}
+function next(){
+ for(let i=0;i<L.length;i++){
+  const l=L[rr=(rr+1)%L.length];if(l.done)continue;
+  if(full(l)){fin(l);continue}
+  const c=l.att<cap()?pick(l):null;
+  if(c){c.t=1;l.att++;l.busy++;return{l,c}}
+  if(l.att>=cap()||!loading){if(l.lv<2){l.lv++;l.thr=Math.max(opt.thr,LVL[l.lv]);l.att=0}else if(!l.busy)fin(l)}
+ }
+ return null;
+}
+function one(u){return new Promise(res=>{
+ const ac=new AbortController(),t=performance.now();
+ const f=k=>{clearTimeout(m);ac.abort();const ms=performance.now()-t;res({k:k==='err'&&ms<4?'blk':k,ms,u,j:0})};
+ const m=setTimeout(()=>f('to'),TO);
+ fetch(u,{mode:'no-cors',cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:ac.signal}).then(()=>f('ok'),()=>f('err'));
+})}
+const RK={ok:3,err:2,blk:1,to:0};
+const race=ps=>new Promise(res=>{let n=ps.length,b={k:'to',ms:TO,j:0},g=0;ps.forEach(p=>p.then(r=>{
+ if(r.k==='ok')return res(r);
+ if(RK[r.k]>RK[b.k]||(r.k===b.k&&r.ms<b.ms))b=r;
+ if(!--n)return res(b);
+ if(b.k==='err'&&!g){g=1;setTimeout(()=>res(b),150)}
+}))});
+async function probe(h,p){
+ const S=location.protocol==='https:'?['https']:['https','http'];
+ const r=await race(S.map(s=>one(s+'://'+h+':'+p+'/')));
+ if((r.k!=='ok'&&r.k!=='err')||r.ms>1500)return r;
+ const a=[r.ms];for(let i=0;i<2;i++){const x=await one(r.u);if(x.k===r.k)a.push(x.ms)}
+ return{k:r.k,ms:Math.round(Math.min(...a)),j:Math.round(Math.max(...a)-Math.min(...a))};
+}
+function doh(h){
+ if(/^[\d.]+$/.test(h)||h.includes(':')||dfail>4)return Promise.resolve('ok');
+ let p=DH.get(h);if(p)return p;
+ p=fetch('https://cloudflare-dns.com/dns-query?name='+encodeURIComponent(h)+'&type=A',{headers:{accept:'application/dns-json'},cache:'no-store',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(1500)})
+  .then(r=>r.json()).then(j=>{if(j.Status===3)return'bad';const a=(j.Answer||[]).filter(x=>x.type===1);return a.length&&a.every(x=>priv(x.data))?'bad':'ok'}).catch(()=>{dfail++;return'ok'});
+ DH.set(h,p);return p;
+}
+function wsUrl(c){
+ if(c.net!=='ws'||!c.tls)return null;
+ const d=c.sn||c.hh||c.host;if(/^[\d.]+$/.test(d)||!/^[\w.-]+$/.test(d)||priv(d))return null;
+ let p=c.pa||'/';if(p[0]!=='/')p='/'+p;if(p.length>200||/[\s"<>]/.test(p))return null;
+ return'wss://'+d+':'+c.port+p;
+}
+function wsOnce(u){return new Promise(res=>{
+ const t=performance.now();let w,d=0;
+ const f=k=>{if(d)return;d=1;clearTimeout(m);try{w.close()}catch{}res({k,ms:performance.now()-t})};
+ const m=setTimeout(()=>f('to'),3500);
+ try{w=new WebSocket(u)}catch{return f('err')}
+ w.onopen=()=>f('ws');w.onerror=()=>f('err');w.onclose=()=>f('err');
+})}
+async function wsProbe(u){
+ const a=await wsOnce(u);if(a.k!=='ws')return{k:'bad'};
+ const b=await wsOnce(u),ok=b.k==='ws';
+ return{k:'ws',ms:Math.round(ok?Math.min(a.ms,b.ms):a.ms),j:ok?Math.round(Math.abs(a.ms-b.ms)):0};
+}
+function test(c){
+ const u=wsUrl(c),k=u||c.host+':'+c.port;let p=HP.get(k);
+ if(!p){
+  if(u)p=Promise.all([doh(new URL(u).hostname),wsProbe(u)]).then(([d,r])=>d==='bad'?{k:'bad'}:r);
+  else{const h=c.host.includes(':')?'['+c.host+']':c.host;p=Promise.all([doh(c.host),probe(h,c.port)]).then(([d,r])=>d==='bad'?{k:'bad'}:r)}
+  HP.set(k,p);
+ }
+ return p;
+}
+async function worker(){
+ while(run){
+  const t=next();
+  if(!t){if(!loading&&L.every(l=>l.done))return;await sleep(80);continue}
+  try{t.c.r=await test(t.c)}catch{t.c.r={k:'to'}}
+  t.l.busy--;
+ }
+}
+async function load(url){
+ const cs=[];let set=0,mt=0;
+ const g=u=>{const c=new AbortController();ctl.signal.addEventListener('abort',()=>c.abort());cs.push(c);return fetch(u,{signal:c.signal,cache:'no-store',referrerPolicy:'no-referrer'}).then(r=>{if(!r.ok)throw 0;r.c=c;return r})};
+ const m=()=>mt?Promise.reject():(mt=1,g('https://api.allorigins.win/raw?url='+encodeURIComponent(url)));
+ const a=g(url).catch(m).finally(()=>{set=1});
+ const b=sleep(3500).then(()=>set?Promise.reject():m());
+ const r=await Promise.any([a,b]);cs.forEach(c=>c!==r.c&&c.abort());
+ const rd=r.body.getReader(),dc=new TextDecoder();let buf='',all='',first=true,plain=true;
+ for(;;){
+  const{done,value}=await rd.read();if(done)break;const t=dc.decode(value,{stream:true});
+  if(first){first=false;plain=/:\/\//.test(t)}
+  if(plain){buf+=t;const ls=buf.split('\n');buf=ls.pop();ls.forEach(x=>ing(x));if(T10.every(cc=>bk(cc).length>=120)){ctl.abort();break}}
+  else{all+=t;if(all.length>2e6)break}
+ }
+ if(plain)ing(buf);else try{b64d(all).split('\n').forEach(x=>ing(x))}catch{}
+ rd.cancel().catch(()=>{});
+}
+const nm=(c,l)=>flag(c.cc)+' '+c.cc+'-'+(best(l,99).indexOf(c)+1)+' '+Math.round(c.r.ms)+'ms';
+const laneOf=c=>L.find(l=>l.cc===c.cc);
+function render(){
+ let ok=0;
+ const h=L.map(l=>{
+  const t=best(l);ok+=t.length;
+  const rows=t.map(c=>`<div class="rw"><i class="pb">${c.x.sec==='reality'?'REALITY':c.p.toUpperCase()}·${esc(c.net)}${c.r.k==='ws'?' ✓':''}</i><span class="ms ${c.r.ms<200?'t1':c.r.ms<400?'t2':'t3'}">${fa(Math.round(c.r.ms))}ms${c.r.k==='err'?'*':''}</span><code>${esc(c.host)}:${c.port}</code><button data-i="${c.ix}">کپی</button></div>`).join('');
+  const em=t.length<3?`<div class="em">${l.done?'کانفیگ سالم کافی پیدا نشد':run?'در حال جست‌وجو…':'منتظر شروع اسکن'}</div>`:'';
+  return`<div class="cd"><div class="hd"><b>${flag(l.cc)} ${CN[l.cc].split('|')[0]}${l.sp?' (جایگزین)':''}</b><span>${fa(opt.pool?best(l,99).length:t.length)}/${fa(W())}${l.thr>opt.thr?' • آستانه '+fa(l.thr):''}</span><button data-c="${l.cc}"${t.length?'':' disabled'}>کپی</button></div>${rows}${em}</div>`;
+ }).join('');
+ if(h!==last)$('#grid').innerHTML=last=h;
+ $('#bar i').style.width=Math.round(ok/(L.length*3)*100)+'%';
+ $('#all').disabled=$('#dl').disabled=!ok;
+ if(run)$('#st').textContent=(loading?'دریافت منابع… ':'')+'تست زنده • '+fa(ok)+' کانفیگ آماده • '+fa(HP.size)+' سرور تست‌شده';
+ return ok;
+}
+function lines(){return L.flatMap(l=>best(l,99).map(c=>out(c,nm(c,l))))}
+async function copy(t){
+ try{await navigator.clipboard.writeText(t);return 1}catch{
+  const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();let ok=0;try{ok=document.execCommand('copy')}catch{}a.remove();return ok}
+}
+const say=t=>{$('#st').textContent=t};
+function stop(){run=false;loading=false;ctl&&ctl.abort();L.forEach(l=>l.done=true)}
+async function start(){
+ if(run){stop();return}
+ seen=new Map();B={};HP=new Map();DH=new Map();dfail=0;rr=-1;spUsed=0;IX=0;ALL=[];last='';
+ L=T10.map(cc=>mkLane(cc));run=true;loading=true;ctl=new AbortController();t0=Date.now();
+ $('#go').textContent='توقف';
+ try{localStorage.removeItem('py3')}catch{}
+ const iv=setInterval(()=>{render()},350);
+ Promise.all(SRC.map(u=>load(u).catch(()=>{}))).then(()=>{loading=false});
+ await Promise.all(Array.from({length:28},worker));
+ clearInterval(iv);run=false;loading=false;
+ const ok=render();
+ if(ok)try{localStorage.py3=JSON.stringify({t:Date.now(),l:L.map(l=>[l.cc,l.thr,l.sp?1:0]),a:L.flatMap(l=>best(l,99).map(c=>[c.raw,c.cc,c.r.k,Math.round(c.r.ms),c.r.j||0]))})}catch{}
+ $('#go').textContent='اسکن دوباره';
+ say(ok?`تمام شد • ${fa(ok)} کانفیگ از ${fa(L.filter(l=>best(l).length).length)} کشور • ${fa(Math.round((Date.now()-t0)/1000))} ثانیه`:'کانفیگ سالمی پیدا نشد — آستانه را بالاتر ببر یا دوباره اسکن کن');
+}
+$('#grid').addEventListener('click',async e=>{
+ const b=e.target.closest('button');if(!b)return;
+ let t='';
+ if(b.dataset.i){const c=ALL[b.dataset.i];t=out(c,nm(c,laneOf(c)))}
+ else{const l=L.find(x=>x.cc===b.dataset.c);t=best(l,99).map(c=>out(c,nm(c,l))).join('\n')}
+ say(await copy(t)?'✓ کپی شد — در v2rayNG: + ← Import config from clipboard':'کپی نشد؛ مرورگر اجازه نداد');
+});
+$('#all').onclick=async()=>say(await copy(lines().join('\n'))?'✓ همهٔ کانفیگ‌ها کپی شد':'کپی نشد');
+$('#dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines().join('\n')],{type:'text/plain'}));a.download='configs.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
+$('#go').onclick=start;
+function save(){try{localStorage.py2o=JSON.stringify(opt)}catch{}}
+try{Object.assign(opt,JSON.parse(localStorage.py2o||'{}'))}catch{}
+$('#thr').value=opt.thr;$('#tv').textContent=fa(opt.thr)+' ms';$('#cl').value=opt.cl;$('#sec').checked=opt.sec;
+$('#thr').oninput=e=>{opt.thr=+e.target.value;$('#tv').textContent=fa(opt.thr)+' ms';save()};
+$('#cl').onchange=e=>{opt.cl=e.target.value;save()};
+$('#sec').onchange=e=>{opt.sec=e.target.checked;save()};
+$('#only').checked=opt.only;$('#pool').checked=opt.pool;
+$('#only').onchange=e=>{opt.only=e.target.checked;save()};$('#pool').onchange=e=>{opt.pool=e.target.checked;save()};
+L=T10.map(cc=>mkLane(cc));
+try{const j=JSON.parse(localStorage.py3||'0');if(j){
+ L=j.l.map(([cc,thr,sp])=>{const l=mkLane(cc,sp);l.thr=thr;l.done=true;return l});
+ j.a.forEach(([raw,cc,k,ms,jt])=>{const c=parse(raw);if(!c)return;c.cc=cc;c.r={k,ms,j:jt};c.t=1;c.ix=++IX;ALL[c.ix]=c;bk(cc).push(c)});
+ say('نتایج ذخیره‌شده از '+new Date(j.t).toLocaleString('fa-IR')+' — با «شروع اسکن» همه پاک می‌شن و از نو شروع می‌شه');
+}}catch{}
+render();
+})();
+</script><script>
+(()=>{const d=document.querySelector('.dial'),g=document.querySelector('#go'),i=document.querySelector('#bar i');
+new MutationObserver(()=>d.classList.toggle('on',g.textContent==='توقف')).observe(g,{childList:true});
+const p=()=>d.style.setProperty('--p',i.style.width||'0%');new MutationObserver(p).observe(i,{attributes:true});p()})();
+</script></body></html>

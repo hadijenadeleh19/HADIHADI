@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">PingYab</string>
+    <string name="action_reload">Reload</string>
+    <string name="cd_reload">Reload page</string>
+    <string name="cd_open_file">Open</string>
+    <string name="msg_copied">Copied to clipboard</string>
+    <string name="msg_copy_failed">Could not copy to clipboard</string>
+    <string name="msg_saved_downloads">Saved %1$s to Downloads</string>
+    <string name="msg_save_failed">Could not save %1$s</string>
+    <string name="msg_storage_permission_denied">Storage permission is required on Android 9 and lower to save to Downloads</string>
+    <string name="action_share">Share</string>
+</resources>

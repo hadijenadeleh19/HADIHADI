@@ -1,0 +1,6 @@
+{
+  "name": "PingYab",
+  "description": "Android WebView app for PingYab 2 with JavaScript, DOM storage, clipboard copy, and direct TXT file saving to Downloads.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

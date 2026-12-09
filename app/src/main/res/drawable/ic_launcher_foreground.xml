@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Outer radar ring inside 66dp safe zone -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,28 A26,26 0 1,1 28,54"
+        android:strokeWidth="5.5"
+        android:strokeColor="#4FF0B7"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M28,54 A26,26 0 0,1 54,28"
+        android:strokeWidth="3.5"
+        android:strokeColor="#30346E"
+        android:strokeLineCap="round" />
+    <!-- Middle pulse ring -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,38 A16,16 0 1,1 38,54"
+        android:strokeWidth="4.5"
+        android:strokeColor="#FFC857"
+        android:strokeLineCap="round" />
+    <!-- Radar sweep needle -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,54 L71,37"
+        android:strokeWidth="4.5"
+        android:strokeColor="#F3F1FF"
+        android:strokeLineCap="round" />
+    <!-- Center node -->
+    <path
+        android:fillColor="#4FF0B7"
+        android:pathData="M54,48 A6,6 0 1,1 53.99,48 Z" />
+</vector>
