@@ -12,8 +12,12 @@ import android.webkit.URLUtil
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
+import android.webkit.WebStorage
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import com.example.data.PingYabPreferences
+import com.example.data.ScannedConfigItem
+import org.json.JSONArray
 import org.json.JSONObject
 
 object PingYabWebViewFactory {
@@ -26,12 +30,19 @@ object PingYabWebViewFactory {
     (function() {
       if (window.__pingYabAndroidPatched) return;
       window.__pingYabAndroidPatched = true;
+      window.__pingYabSilentCapture = false;
+      window.__pingYabCapturedLines = '';
 
       if (window.AndroidPingYab) {
         var copyImpl = function(text) {
+          var str = String(text == null ? '' : text);
+          if (window.__pingYabSilentCapture) {
+            window.__pingYabCapturedLines = str;
+            return Promise.resolve();
+          }
           return new Promise(function(resolve, reject) {
             try {
-              var ok = window.AndroidPingYab.copyText(String(text == null ? '' : text));
+              var ok = window.AndroidPingYab.copyText(str);
               if (ok) resolve(); else reject(new Error('Clipboard write failed'));
             } catch (err) {
               reject(err);
@@ -99,6 +110,196 @@ object PingYabWebViewFactory {
         } catch (_) {}
         return origAnchorClick.apply(this, arguments);
       };
+
+      window.__pingYabExtractConfigs = function() {
+        try {
+          var allBtn = document.getElementById('all');
+          var stEl = document.getElementById('st');
+          if (!allBtn || allBtn.disabled) return '[]';
+          var prevSt = stEl ? stEl.textContent : '';
+          window.__pingYabCapturedLines = '';
+          window.__pingYabSilentCapture = true;
+          allBtn.click();
+          var rawText = window.__pingYabCapturedLines || '';
+          setTimeout(function() {
+            window.__pingYabSilentCapture = false;
+            if (stEl && prevSt) stEl.textContent = prevSt;
+          }, 30);
+
+          var lines = rawText.split(/\r?\n/).filter(function(l) { return l.trim().length > 0; });
+          window.__pingYabLastExtracted = lines;
+          var rows = Array.prototype.slice.call(document.querySelectorAll('#grid .rw'));
+          var out = lines.map(function(rawUri, idx) {
+            var row = rows[idx];
+            var card = row ? row.closest('.cd') : null;
+            var country = card && card.querySelector('.hd b') ? card.querySelector('.hd b').textContent.trim() : '';
+            var proto = row && row.querySelector('.pb') ? row.querySelector('.pb').textContent.trim() : '';
+            var msText = row && row.querySelector('.ms') ? row.querySelector('.ms').textContent.trim() : '';
+            var hostPort = row && row.querySelector('code') ? row.querySelector('code').textContent.trim() : '';
+            return {
+              rawUri: rawUri,
+              country: country,
+              proto: proto,
+              msText: msText,
+              hostPort: hostPort
+            };
+          });
+          return JSON.stringify(out);
+        } catch (e) {
+          window.__pingYabSilentCapture = false;
+          return '[]';
+        }
+      };
+
+      window.__pingYabVerifiedLines = null;
+      var toFa = function(n) {
+        try { return (+n || 0).toLocaleString('fa-IR'); } catch (_) { return String(n); }
+      };
+
+      var goBtnEl = document.getElementById('go');
+      if (goBtnEl) {
+        goBtnEl.addEventListener('click', function() {
+          window.__pingYabVerifiedLines = null;
+        }, true);
+      }
+
+      var allBtnEl = document.getElementById('all');
+      if (allBtnEl) {
+        allBtnEl.addEventListener('click', function(e) {
+          if (window.__pingYabVerifiedLines && !window.__pingYabSilentCapture && window.AndroidPingYab) {
+            e.stopImmediatePropagation();
+            e.preventDefault();
+            var txt = window.__pingYabVerifiedLines.join('\n');
+            var ok = window.AndroidPingYab.copyText(txt);
+            var stEl = document.getElementById('st');
+            if (stEl) stEl.textContent = ok ? '✓ همهٔ کانفیگ‌های تأییدشده کپی شد' : 'کپی نشد';
+          }
+        }, true);
+      }
+
+      var dlBtnEl = document.getElementById('dl');
+      if (dlBtnEl) {
+        dlBtnEl.addEventListener('click', function(e) {
+          if (window.__pingYabVerifiedLines && window.AndroidPingYab) {
+            e.stopImmediatePropagation();
+            e.preventDefault();
+            window.AndroidPingYab.saveTxtFile('configs.txt', window.__pingYabVerifiedLines.join('\n'));
+          }
+        }, true);
+      }
+
+      var gridRootEl = document.getElementById('grid');
+      if (gridRootEl) {
+        gridRootEl.addEventListener('click', function(e) {
+          if (!window.__pingYabVerifiedLines || !window.AndroidPingYab) return;
+          var btn = e.target && e.target.closest ? e.target.closest('button') : null;
+          if (!btn) return;
+          if (btn.dataset && btn.dataset.verifiedUri) {
+            e.stopImmediatePropagation();
+            e.preventDefault();
+            var ok = window.AndroidPingYab.copyText(btn.dataset.verifiedUri);
+            var stEl = document.getElementById('st');
+            if (stEl) stEl.textContent = ok ? '✓ کپی شد — در v2rayNG: + ← Import config from clipboard' : 'کپی نشد';
+          } else if (btn.dataset && btn.dataset.c) {
+            var card = btn.closest('.cd');
+            var uris = card ? Array.prototype.slice.call(card.querySelectorAll('.rw button[data-verified-uri]')).map(function(b) { return b.dataset.verifiedUri; }) : [];
+            if (uris.length) {
+              e.stopImmediatePropagation();
+              e.preventDefault();
+              var ok2 = window.AndroidPingYab.copyText(uris.join('\n'));
+              var stEl2 = document.getElementById('st');
+              if (stEl2) stEl2.textContent = ok2 ? '✓ کپی شد — در v2rayNG: + ← Import config from clipboard' : 'کپی نشد';
+            }
+          }
+        }, true);
+      }
+
+      window.__pingYabPruneFailed = function(passingMap) {
+        try {
+          var extracted = window.__pingYabLastExtracted || [];
+          var rows = Array.prototype.slice.call(document.querySelectorAll('#grid .rw'));
+          var kept = [];
+          rows.forEach(function(row, idx) {
+            var rawUri = extracted[idx];
+            if (rawUri && Object.prototype.hasOwnProperty.call(passingMap, rawUri)) {
+              var ms = passingMap[rawUri];
+              var msEl = row.querySelector('.ms');
+              if (msEl) {
+                msEl.textContent = toFa(ms) + 'ms';
+                msEl.className = 'ms ' + (ms < 200 ? 't1' : (ms < 400 ? 't2' : 't3'));
+              }
+              var cpBtn = row.querySelector('button');
+              if (cpBtn) cpBtn.dataset.verifiedUri = rawUri;
+              kept.push(rawUri);
+            } else {
+              row.remove();
+            }
+          });
+
+          var cards = Array.prototype.slice.call(document.querySelectorAll('#grid .cd'));
+          cards.forEach(function(card) {
+            var remRows = card.querySelectorAll('.rw');
+            if (!remRows.length) {
+              card.remove();
+            } else {
+              var span = card.querySelector('.hd span');
+              if (span) span.textContent = toFa(remRows.length) + '/' + toFa(remRows.length);
+              var em = card.querySelector('.em');
+              if (em) em.remove();
+            }
+          });
+
+          window.__pingYabVerifiedLines = kept;
+          var allBtn = document.getElementById('all');
+          var dlBtn = document.getElementById('dl');
+          if (allBtn) allBtn.disabled = kept.length === 0;
+          if (dlBtn) dlBtn.disabled = kept.length === 0;
+
+          var stEl = document.getElementById('st');
+          if (stEl) {
+            stEl.textContent = kept.length
+              ? 'تست ۱۰ کیلوبایتی تمام شد • ' + toFa(kept.length) + ' کانفیگ تأییدشده نگه داشته شد'
+              : 'هیچ کانفیگی تست ۱۰ کیلوبایتی را با موفقیت رد نکرد';
+          }
+
+          try {
+            var saved = JSON.parse(localStorage.py3 || '0');
+            if (saved && Array.isArray(saved.a)) {
+              var keptSet = new Set(kept.map(function(u) { return u.split('#')[0]; }));
+              saved.a = saved.a.filter(function(entry) {
+                var base = String(entry[0] || '').split('#')[0];
+                return keptSet.has(base) || kept.some(function(k) { return k.indexOf(base) === 0; });
+              });
+              localStorage.py3 = JSON.stringify(saved);
+            }
+          } catch (_) {}
+        } catch (_) {}
+      };
+
+      var wasScanning = false;
+      var pushTelemetry = function() {
+        if (!window.AndroidPingYab) return;
+        var goEl = document.getElementById('go');
+        var stEl = document.getElementById('st');
+        var rows = document.querySelectorAll('#grid .rw');
+        var isScanning = !!(goEl && goEl.textContent.trim() === 'توقف');
+        var statusText = stEl ? stEl.textContent.trim() : '';
+        var readyCount = rows ? rows.length : 0;
+        window.AndroidPingYab.onTelemetry(isScanning, statusText, readyCount);
+        if (wasScanning && !isScanning) {
+          window.AndroidPingYab.onScanCompleted(statusText, readyCount);
+        }
+        wasScanning = isScanning;
+      };
+
+      var obs = new MutationObserver(pushTelemetry);
+      var goEl = document.getElementById('go');
+      var stEl = document.getElementById('st');
+      var gridEl = document.getElementById('grid');
+      if (goEl) obs.observe(goEl, { childList: true, characterData: true, subtree: true });
+      if (stEl) obs.observe(stEl, { childList: true, characterData: true, subtree: true });
+      if (gridEl) obs.observe(gridEl, { childList: true });
+      pushTelemetry();
     })();
     """
       .trimIndent()
@@ -106,10 +307,15 @@ object PingYabWebViewFactory {
   @SuppressLint("SetJavaScriptEnabled")
   fun create(
     context: Context,
+    initialTextZoom: Int,
     onProgressChanged: (Int) -> Unit,
     onLoadingChanged: (Boolean) -> Unit,
     onCanGoBackChanged: (Boolean) -> Unit,
     onSaveTxtRequested: (fileName: String, content: String) -> Unit,
+    onTextCopied: (text: String) -> Unit,
+    onTelemetryUpdate: (isScanning: Boolean, statusText: String, readyCount: Int) -> Unit,
+    onScanFinished: (statusText: String, readyCount: Int) -> Unit,
+    onFindResultCount: (activeMatchOrdinal: Int, numberOfMatches: Int) -> Unit,
   ): WebView {
     val webView =
       WebView(context).apply {
@@ -134,10 +340,24 @@ object PingYabWebViewFactory {
       builtInZoomControls = false
       displayZoomControls = false
       mediaPlaybackRequiresUserGesture = false
+      textZoom = initialTextZoom.coerceIn(80, 140)
     }
 
-    val bridge = PingYabJsBridge(context = context.applicationContext, onSaveTxtRequested = onSaveTxtRequested)
+    val bridge =
+      PingYabJsBridge(
+        context = context.applicationContext,
+        onSaveTxtRequested = onSaveTxtRequested,
+        onTextCopied = onTextCopied,
+        onTelemetryUpdate = onTelemetryUpdate,
+        onScanFinished = onScanFinished,
+      )
     webView.addJavascriptInterface(bridge, PingYabJsBridge.JS_BRIDGE_NAME)
+
+    webView.setFindListener { activeMatchOrdinal, numberOfMatches, isDoneCounting ->
+      if (isDoneCounting) {
+        onFindResultCount(activeMatchOrdinal, numberOfMatches)
+      }
+    }
 
     webView.webChromeClient =
       object : WebChromeClient() {
@@ -222,5 +442,92 @@ object PingYabWebViewFactory {
 
     webView.loadUrl(ASSET_URL)
     return webView
+  }
+
+  fun extractScannedConfigs(webView: WebView?, onResult: (List<ScannedConfigItem>) -> Unit) {
+    if (webView == null) {
+      onResult(emptyList())
+      return
+    }
+    webView.evaluateJavascript("window.__pingYabExtractConfigs ? window.__pingYabExtractConfigs() : '[]'") { raw ->
+      onResult(parseExtractedJson(raw))
+    }
+  }
+
+  fun stopActiveScanIfRunning(webView: WebView?, onDone: () -> Unit) {
+    if (webView == null) {
+      onDone()
+      return
+    }
+    val js =
+      "(function(){var g=document.getElementById('go');if(g&&g.textContent.trim()==='توقف'){g.click();return true;}return false;})()"
+    webView.evaluateJavascript(js) { onDone() }
+  }
+
+  fun applyNativeTestPruning(webView: WebView?, passingLatencies: Map<String, Int>) {
+    if (webView == null) return
+    val mapObj = JSONObject()
+    passingLatencies.forEach { (uri, ms) -> mapObj.put(uri, ms) }
+    webView.evaluateJavascript(
+      "if(window.__pingYabPruneFailed){window.__pingYabPruneFailed($mapObj);}",
+      null,
+    )
+  }
+
+  fun clearAllWebData(webView: WebView?) {
+    webView?.evaluateJavascript(
+      "try{localStorage.removeItem('py3');localStorage.removeItem('py2o');}catch(e){}",
+      null,
+    )
+    runCatching { WebStorage.getInstance().deleteAllData() }
+    webView?.clearCache(true)
+    webView?.reload()
+  }
+
+  fun parseExtractedJson(evalResult: String?): List<ScannedConfigItem> {
+    if (evalResult.isNullOrBlank() || evalResult == "null") return emptyList()
+    val jsonString =
+      runCatching {
+        if (evalResult.startsWith("\"")) JSONObject("{\"v\":$evalResult}").getString("v")
+        else evalResult
+      }.getOrDefault(evalResult)
+
+    return runCatching {
+      val arr = JSONArray(jsonString)
+      buildList(arr.length()) {
+        for (i in 0 until arr.length()) {
+          val obj = arr.getJSONObject(i)
+          val rawUri = obj.optString("rawUri", "").trim()
+          if (rawUri.isEmpty()) continue
+          val msDigits = obj.optString("msText", "").replace(Regex("[^0-9۰-۹]"), "")
+          val latency = convertPersianDigits(msDigits).toIntOrNull() ?: 9999
+          val proto =
+            obj.optString("proto", "").ifBlank { PingYabPreferences.inferProtocol(rawUri) }
+          add(
+            ScannedConfigItem(
+              rawUri = rawUri,
+              protocol = proto,
+              countryLabel = obj.optString("country", "").ifBlank { PingYabPreferences.inferLabel(rawUri) },
+              latencyMs = latency,
+              hostPort = obj.optString("hostPort", ""),
+            )
+          )
+        }
+      }
+    }.getOrDefault(emptyList())
+  }
+
+  internal fun convertPersianDigits(input: String): String {
+    val sb = StringBuilder(input.length)
+    for (ch in input) {
+      val mapped =
+        when (ch) {
+          in '۰'..'۹' -> ('0'.code + (ch.code - '۰'.code)).toChar()
+          in '٠'..'٩' -> ('0'.code + (ch.code - '٠'.code)).toChar()
+          else -> ch
+        }
+      sb.append(mapped)
+    }
+    return sb.toString()
   }
 }

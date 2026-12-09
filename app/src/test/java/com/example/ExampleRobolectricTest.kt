@@ -44,7 +44,7 @@ class ExampleRobolectricTest {
   @Test
   fun `js bridge copies text to Android clipboard`() {
     val context = ApplicationProvider.getApplicationContext<Context>()
-    val bridge = PingYabJsBridge(context) { _, _ -> }
+    val bridge = PingYabJsBridge(context, { _, _ -> }, {}, { _, _, _ -> }, { _, _ -> })
     val sample = "vless://11111111-1111-1111-1111-111111111111@example.com:443#DE-1"
 
     val copied = bridge.copyText(sample)
@@ -61,10 +61,15 @@ class ExampleRobolectricTest {
     val webView: WebView =
       PingYabWebViewFactory.create(
         context = context,
+        initialTextZoom = 100,
         onProgressChanged = {},
         onLoadingChanged = {},
         onCanGoBackChanged = {},
         onSaveTxtRequested = { _, _ -> },
+        onTextCopied = {},
+        onTelemetryUpdate = { _, _, _ -> },
+        onScanFinished = { _, _ -> },
+        onFindResultCount = { _, _ -> },
       )
 
     assertNotNull(webView)
